@@ -1,0 +1,20 @@
+name: Compile ESP8266 Sketch
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Sketch
+        uses: arduino/compile-sketches@v1
+        with:
+          fqbn: esp8266:esp8266:nodemcuv2
+          cli-compile-flags: --export-binaries
+          platforms: |
+            - name: esp8266:esp8266
+              source-url: https://esp8266.com
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-bin
+          path: "**/*.bin"

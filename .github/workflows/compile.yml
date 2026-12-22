@@ -1,20 +1,21 @@
-name: Compile ESP8266 Sketch
+name: Build ESP8266
 on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Compile Sketch
-        uses: arduino/compile-sketches@v1
+      - name: Install Arduino CLI and ESP8266
+        run: |
+          U1="https://githubusercontent.com"
+          curl -fsSL "$U1" | sh
+          ./bin/arduino-cli config init
+          U2="https://github.com"
+          ./bin/arduino-cli config add board_manager.additional_urls "$U2"
+          ./bin/arduino-cli core update-index
+          ./bin/arduino-cli core install esp8266:esp8266
+          ./bin/arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --export-binaries Battery_A0_TEST
+      - uses: actions/upload-artifact@v4
         with:
-          fqbn: esp8266:esp8266:nodemcuv2
-          cli-compile-flags: --export-binaries
-          platforms: |
-            - name: esp8266:esp8266
-              source-url: https://esp8266.com
-      - name: Upload firmware
-        uses: actions/upload-artifact@v4
-        with:
-          name: firmware-bin
-          path: "**/*.bin"
+          name: firmware
+          path: Battery_A0_TEST/build/**/*.bin
